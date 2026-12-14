@@ -122,12 +122,12 @@ lazy_static::lazy_static! {
     /// The oid for an ec public key
     pub static ref OID_EC_PUBLIC_KEY: Oid =
         as_oid(&[1, 2, 840, 10_045, 2, 1]);
-    /// The oid for prime256v1 p-256
-    pub static ref OID_ECDSA_P_256: Oid =
-        as_oid(&[1, 2, 840, 10_045, 3, 1, 7]);
+    /// The oid for secp384r1 p-384
+    pub static ref OID_ECDSA_P_384: Oid =
+        as_oid(&[1, 3, 132, 0, 34]);
     /// The oid for pkcs1 ecdsa signing
-    pub static ref OID_ECDSA_P256_SHA256_SIGNING: Oid =
-        as_oid(&[1, 2, 840, 10_045, 4, 3, 2]);
+    pub static ref OID_ECDSA_P384_SHA384_SIGNING: Oid =
+        as_oid(&[1, 2, 840, 10_045, 4, 3, 3]);
     /// The oid for sha256 hmac
     pub static ref OID_HMAC_SHA256: Oid =
         as_oid(&[1, 2, 840, 113_549, 2, 9]);

@@ -192,10 +192,10 @@ pub enum HttpsSigningMethod {
     #[PromptComment = "Generate certificates using rsa and sha256"]
     /// An rsa certificate rsa with sha256
     RsaSha256,
-    #[PromptComment = "Generate certificates with ecdsa and sha256"]
+    #[PromptComment = "Generate certificates with ecdsa and sha384"]
     /// Ecdsa
     #[default]
-    EcdsaSha256,
+    EcdsaSha384,
 }
 
 /// The method that a certificate uses to sign stuff
@@ -238,8 +238,8 @@ impl<T> TryFrom<x509_cert::spki::AlgorithmIdentifier<T>> for HttpsSigningMethod 
         let oid = value.oid;
         if oid == OID_PKCS1_SHA256_RSA_ENCRYPTION.to_const() {
             Ok(Self::RsaSha256)
-        } else if oid == OID_ECDSA_P256_SHA256_SIGNING.to_const() {
-            Ok(Self::EcdsaSha256)
+        } else if oid == OID_ECDSA_P384_SHA384_SIGNING.to_const() {
+            Ok(Self::EcdsaSha384)
         } else {
             #[cfg(not(target_arch = "wasm32"))]
             service::log::error!("The oid to convert is {:?}", value.oid);
@@ -255,8 +255,8 @@ impl TryFrom<yasna::models::ObjectIdentifier> for HttpsSigningMethod {
         let oid = value;
         if oid == OID_PKCS1_SHA256_RSA_ENCRYPTION.to_yasna() {
             Ok(Self::RsaSha256)
-        } else if oid == OID_ECDSA_P256_SHA256_SIGNING.to_yasna() {
-            Ok(Self::EcdsaSha256)
+        } else if oid == OID_ECDSA_P384_SHA384_SIGNING.to_yasna() {
+            Ok(Self::EcdsaSha384)
         } else {
             #[cfg(not(target_arch = "wasm32"))]
             service::log::error!("The oid to convert is {:?}", oid);
@@ -270,7 +270,7 @@ impl HttpsSigningMethod {
     pub fn oid(&self) -> crate::oid::Oid {
         match self {
             Self::RsaSha256 => OID_PKCS1_SHA256_RSA_ENCRYPTION.to_owned(),
-            Self::EcdsaSha256 => OID_ECDSA_P256_SHA256_SIGNING.to_owned(),
+            Self::EcdsaSha384 => OID_ECDSA_P384_SHA384_SIGNING.to_owned(),
         }
     }
 
@@ -286,8 +286,8 @@ impl HttpsSigningMethod {
                 let key_pair = rcgen::KeyPair::try_from(private_key_der.as_bytes()).unwrap();
                 Some((key_pair, pkey))
             }
-            Self::EcdsaSha256 => {
-                let keypair = rcgen::KeyPair::generate().ok()?;
+            Self::EcdsaSha384 => {
+                let keypair = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P384_SHA384).ok()?;
                 let pkcs8 = keypair.serialize_der();
                 let pkey = Zeroizing::new(pkcs8);
                 Some((keypair, pkey))
