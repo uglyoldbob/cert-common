@@ -68,11 +68,14 @@ pub enum CsrAttribute {
 }
 
 impl CsrAttribute {
-    /// Convert self to an `rcgen::CustomAttribute`
-    pub fn to_custom_attribute(&self) -> Option<rcgen::CustomAttribute> {
+    /// Convert self to an `rcgen::Attribute`
+    ///
+    /// `rcgen` takes these as an argument to
+    /// [`rcgen::CertificateParams::serialize_request_with_attributes`] rather than
+    /// storing them on the parameters.
+    pub fn to_custom_attribute(&self) -> Option<rcgen::Attribute> {
         match self {
             CsrAttribute::ExtendedKeyUsage(oids) => {
-                let oid = &OID_CERT_EXTENDED_KEY_USAGE.components();
                 let content = yasna::construct_der(|w| {
                     w.write_sequence_of(|w| {
                         for o in oids {
@@ -80,21 +83,28 @@ impl CsrAttribute {
                         }
                     });
                 });
-                Some(rcgen::CustomAttribute::from_oid_content(oid, content))
+                Some(rcgen::Attribute {
+                    oid: OID_CERT_EXTENDED_KEY_USAGE_COMPONENTS,
+                    values: content,
+                })
             }
             CsrAttribute::ChallengePassword(p) => {
-                let oid = &OID_PKCS9_CHALLENGE_PASSWORD.components();
                 let content = yasna::construct_der(|w| {
                     w.write_set(|w| w.next().write_utf8_string(p));
                 });
-                Some(rcgen::CustomAttribute::from_oid_content(oid, content))
+                Some(rcgen::Attribute {
+                    oid: OID_PKCS9_CHALLENGE_PASSWORD_COMPONENTS,
+                    values: content,
+                })
             }
             CsrAttribute::UnstructuredName(n) => {
-                let oid = &OID_PKCS9_UNSTRUCTURED_NAME.components();
                 let content = yasna::construct_der(|w| {
                     w.write_set(|w| w.next().write_utf8_string(n));
                 });
-                Some(rcgen::CustomAttribute::from_oid_content(oid, content))
+                Some(rcgen::Attribute {
+                    oid: OID_PKCS9_UNSTRUCTURED_NAME_COMPONENTS,
+                    values: content,
+                })
             }
             CsrAttribute::Unrecognized(_oid, _any) => None,
         }

@@ -118,6 +118,18 @@ fn as_oid2(s: &'static str) -> Oid {
     Oid::Const(const_oid::ObjectIdentifier::from_str(s).unwrap())
 }
 
+// `rcgen::Attribute` names itself with a `&'static [u64]`, unlike `rcgen::CustomExtension`
+// and the rest of this module, which accept an owned or borrowed component list. The OIDs
+// used as PKCS #10 attribute types therefore get a `'static` spelling alongside the
+// [`Oid`] one; [`Oid::components`] can't produce them because it returns a `Vec`.
+
+/// The components of the pkcs9 unstructured name oid, for use as an `rcgen::Attribute` oid
+pub static OID_PKCS9_UNSTRUCTURED_NAME_COMPONENTS: &[u64] = &[1, 2, 840, 113_549, 1, 9, 2];
+/// The components of the pkcs9 challenge password oid, for use as an `rcgen::Attribute` oid
+pub static OID_PKCS9_CHALLENGE_PASSWORD_COMPONENTS: &[u64] = &[1, 2, 840, 113_549, 1, 9, 7];
+/// The components of the extended key usage oid, for use as an `rcgen::Attribute` oid
+pub static OID_CERT_EXTENDED_KEY_USAGE_COMPONENTS: &[u64] = &[2, 5, 29, 37];
+
 lazy_static::lazy_static! {
     /// The oid for an ec public key
     pub static ref OID_EC_PUBLIC_KEY: Oid =

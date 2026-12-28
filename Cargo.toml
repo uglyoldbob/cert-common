@@ -29,9 +29,7 @@ version = "0.1.0"
 features = ["kdf"]
 
 [dependencies.rcgen]
-version = "0.13.0"
-git = "https://github.com/uglyoldbob/rcgen.git"
-branch = "attributes"
+version = "0.14"
 features = ["ring", "pem", "x509-parser"]
 
 [dependencies.serde]
